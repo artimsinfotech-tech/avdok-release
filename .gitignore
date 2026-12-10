@@ -1,0 +1,123 @@
+# Flutter/Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+*.iml
+
+# Android
+**/android/**/gradle-wrapper.jar
+**/android/.gradle
+**/android/captures/
+**/android/gradlew
+**/android/gradlew.bat
+**/android/local.properties
+**/android/**/GeneratedPluginRegistrant.java
+**/android/key.properties
+**/*.keystore
+**/*.jks
+
+# iOS/macOS
+**/ios/Pods/
+ios/Podfile.lock
+**/ios/**/*.mode1v3
+**/ios/**/*.mode2v3
+**/ios/**/*.moved-aside
+**/ios/**/*.pbxuser
+**/ios/**/*.perspectivev3
+**/ios/**/DerivedData/
+**/ios/**/*.hmap
+**/ios/**/*.ipa
+**/ios/**/*.xcscmblueprint
+**/ios/**/*.xccheckout
+**/ios/**/*.xcworkspace/xcuserdata/
+**/ios/**/*.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
+**/ios/Flutter/App.framework
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/app.flx
+**/ios/Flutter/app.zip
+**/ios/Flutter/flutter_assets/
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/ServiceDefinitions.json
+**/ios/Runner/GeneratedPluginRegistrant.*
+**/macos/Flutter/GeneratedPluginRegistrant.swift
+**/macos/Flutter/ephemeral/
+
+# Secrets & env
+.env
+.env.*
+
+
+# IDE
+.codex/
+.ruby-lsp/
+*.swp
+*.swo
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Kiro/AI tool dirs
+.agents/
+.antigravitycli/
+.claude/
+.openclaude/
+.qoder/
+.mcp.json
+opencode.json
+
+# Supabase temp
+supabase/.temp/
+
+# Platform ephemeral (generated plugin symlinks & registrants)
+**/flutter/ephemeral/
+**/flutter/generated_plugin_registrant.*
+**/flutter/generated_plugins.cmake
+
+# Loose one-off files
+mask1.png
+squircle.png
+squircle.svg
+test.py
+update_macos_icon.py
+remove_case_year_migration.sql
+
+# Generated/cache dirs
+graphify-out/
+build/
+
+# Log and temp files
+*.log
+build_errors.log
+analysis_output.txt
+
+# Flutter screenshot/test images at root
+flutter_*.png
+
+# One-off generator scripts
+generate_*.py
+
+# Project metadata & IDE artifacts
+.metadata
+*.iml
+devtools_options.yaml
+
+
+# Temp docs
+PROFESSIONAL_PAYMENT_FLOW.md
+QUICK_START.md
+
+# VS Code extensions
+*.vsix
+continue.vsix
+.qodart/
+/.vscode/
+/.idea/
+/.freebuff/

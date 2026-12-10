@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Drive connected &middot; Avdok</title>
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
+  <!--
+    OAuth bridge page for the Google Drive connect flow on macOS and Windows.
+
+    Works exactly like web/authsucess/index.html (the sign-in bridge): Supabase
+    sends the browser here after the user grants the Drive scope, then this
+    page hands the callback straight back to the desktop app over its custom
+    URL scheme. The app's deep-link listener only looks at the scheme and the
+    `code`/`error` parameters, so the path (login-callback) is irrelevant.
+
+    It is intentionally plain static HTML with no Flutter and no Supabase JS.
+    The PKCE `code` must be exchanged by the app that STARTED the flow, because
+    only that app holds the matching code verifier - so this page must forward
+    the parameters untouched and must never try to exchange them itself.
+
+    Deployment checklist:
+      1. Deploy this folder so https://app.avdok.com/drive_connected serves it.
+      2. Add https://app.avdok.com/drive_connected to Supabase -> Auth ->
+         URL Configuration -> Redirect URLs (Supabase matches these as globs
+         where `/` is a separator, so the authsucess entry does NOT cover it).
+  -->
+  <style>
+    /*
+      Palette mirrors the app's ColorScheme (lib/Global/theme/app_colors.dart).
+      The accent is the theme's `tertiary` (#FF852F) in both light and dark, the
+      same as AppColors.lightAccent / darkAccent.
+    */
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f5f5;
+      --card: #ffffff;
+      --fg: #1a1a1a;
+      --muted: #666666;
+      --border: #e0e0e0;
+      --accent: #ff852f;
+      --accent-strong: #cc6a24;
+      --accent-fg: #1a1a1a;
+      --accent-soft: rgba(255, 133, 47, 0.14);
+      --error: #b00020;
+      --error-soft: rgba(176, 0, 32, 0.1);
+      --tile: #1a1a1a;
+      --shadow: 0 1px 2px rgba(16, 16, 16, 0.05),
+                0 12px 32px rgba(16, 16, 16, 0.09);
+      --tile-shadow: 0 6px 18px rgba(16, 16, 16, 0.18);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d0d0d;
+        --card: #1a1a1a;
+        --fg: #f5f5f5;
+        --muted: #a0a0a0;
+        --border: #2c2c2c;
+        --accent: #ff852f;
+        --accent-strong: #ff9a52;
+        --accent-fg: #1a1a1a;
+        --accent-soft: rgba(255, 133, 47, 0.16);
+        --error: #cf6679;
+        --error-soft: rgba(207, 102, 121, 0.14);
+        --tile: #000000;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.5),
+                  0 16px 40px rgba(0, 0, 0, 0.55);
+        --tile-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: var(--fg);
+      /* Warm accent wash so the page feels branded, not like a blank error. */
+      background:
+        radial-gradient(820px 460px at 50% -12%, var(--accent-soft), transparent 72%),
+        radial-gradient(620px 420px at 108% 112%, var(--accent-soft), transparent 70%),
+        var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 42px 32px 34px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    }
+
+    /* Hairline of brand colour along the top edge. */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 3px;
+      background: linear-gradient(
+        90deg, transparent, var(--accent) 28%, var(--accent) 72%, transparent
+      );
+    }
+
+    .card.is-error::before {
+      background: linear-gradient(
+        90deg, transparent, var(--error) 28%, var(--error) 72%, transparent
+      );
+    }
+
+    /* App icon with the status bubble tucked into its corner. */
+    .lockup {
+      position: relative;
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 18px;
+    }
+
+    .tile {
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--tile);
+      box-shadow: var(--tile-shadow);
+      /* Keeps a dark icon from vanishing into a dark card. */
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .tile img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .badge {
+      position: absolute;
+      right: -5px;
+      bottom: -5px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: var(--accent-fg);
+      border: 3px solid var(--card);
+      animation: pop 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) 0.22s both;
+    }
+
+    .badge svg { width: 16px; height: 16px; }
+
+    .card.is-error .badge {
+      background: var(--error);
+      color: #ffffff;
+    }
+
+    .brand {
+      margin: 0 0 14px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      margin-right: 8px;
+      vertical-align: -2px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+    }
+    @keyframes pop {
+      from { opacity: 0; transform: scale(0.4); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .spinner { animation-duration: 2.4s; }
+      .card, .badge { animation: none; }
+    }
+
+    .actions { margin-top: 26px; }
+
+    button {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 11px 24px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--accent);
+      color: var(--accent-fg);
+      box-shadow: 0 2px 10px rgba(255, 133, 47, 0.32);
+      transition: background 0.15s ease, transform 0.1s ease,
+        box-shadow 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--accent-strong);
+      box-shadow: 0 4px 14px rgba(255, 133, 47, 0.4);
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 6px rgba(255, 133, 47, 0.3);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent-strong);
+      outline-offset: 3px;
+    }
+
+    .hint {
+      margin-top: 16px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .detail {
+      margin-top: 18px;
+      padding: 11px 14px;
+      border-radius: 9px;
+      border-left: 3px solid var(--error);
+      background: var(--error-soft);
+      color: var(--error);
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: left;
+      word-break: break-word;
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="card" id="card">
+    <div class="lockup">
+      <div class="tile">
+        <img id="logo" src="../favicon-192.png" alt="" width="192" height="192">
+      </div>
+
+      <div class="badge" id="badge" aria-hidden="true">
+        <!-- Success tick -->
+        <svg id="icon-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+        <!-- Error cross -->
+        <svg id="icon-err" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+             hidden>
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </div>
+    </div>
+
+    <p class="brand">Avdok</p>
+
+    <h1 id="title">Google Drive connected</h1>
+
+    <p id="message" role="status" aria-live="polite">
+      <span class="spinner" id="spinner" aria-hidden="true"></span>Returning you
+      to the Avdok app&hellip;
+    </p>
+
+    <div class="detail" id="detail" hidden></div>
+
+    <div class="actions" id="actions" hidden>
+      <button type="button" id="openBtn">Open Avdok</button>
+      <div class="hint" id="hint">
+        Not redirected automatically? Use the button above, then you can close
+        this tab.
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Hardcoded on purpose: the destination is never taken from the URL, so
+      // this page cannot be abused as an open redirect.
+      var DEEP_LINK = 'com.avdok.artimsinfotech://login-callback/';
+
+      var card = document.getElementById('card');
+      var title = document.getElementById('title');
+      var message = document.getElementById('message');
+      var detail = document.getElementById('detail');
+      var actions = document.getElementById('actions');
+      var hint = document.getElementById('hint');
+      var openBtn = document.getElementById('openBtn');
+      var spinner = document.getElementById('spinner');
+      var iconOk = document.getElementById('icon-ok');
+      var iconErr = document.getElementById('icon-err');
+      var logo = document.getElementById('logo');
+
+      // Drop the image if it 404s so the tile stays a clean shape rather than
+      // showing a broken-image glyph.
+      function hideLogo() {
+        if (logo && logo.parentNode) logo.remove();
+      }
+
+      if (logo) {
+        logo.addEventListener('error', hideLogo);
+        // Covers a failure that already happened before this script ran.
+        if (logo.complete && logo.naturalWidth === 0) hideLogo();
+      }
+
+      var search = window.location.search || '';
+      var hash = window.location.hash || '';
+
+      function read(source, prefix) {
+        var raw = source.charAt(0) === prefix ? source.slice(1) : source;
+        try {
+          return new URLSearchParams(raw);
+        } catch (e) {
+          return new URLSearchParams();
+        }
+      }
+
+      var query = read(search, '?');
+      // Implicit-flow responses and some provider errors arrive in the fragment.
+      var fragment = read(hash, '#');
+
+      function param(name) {
+        return query.get(name) || fragment.get(name);
+      }
+
+      function showError(headline, body) {
+        card.classList.add('is-error');
+        iconOk.hidden = true;
+        iconErr.hidden = false;
+        title.textContent = headline;
+        message.textContent = body;
+        spinner.remove();
+      }
+
+      var errorText = param('error_description') || param('error');
+
+      if (errorText) {
+        showError(
+          'Drive connection failed',
+          'Google or Supabase reported a problem.'
+        );
+        detail.textContent = errorText;
+        detail.hidden = false;
+        return;
+      }
+
+      // Nothing to forward means someone opened this URL directly.
+      if (!param('code') && !param('access_token') && !param('token_hash')) {
+        showError(
+          'Nothing to confirm here',
+          'Open Avdok and connect Google Drive from the app.'
+        );
+        return;
+      }
+
+      // Forward the callback verbatim - the desktop app holds the PKCE verifier
+      // needed to turn `code` into Drive tokens.
+      var target = DEEP_LINK + search + hash;
+
+      function handOff() {
+        window.location.href = target;
+      }
+
+      openBtn.addEventListener('click', handOff);
+
+      // Paint first, then trigger the scheme so the user sees confirmation even
+      // if the browser immediately raises its "Open Avdok?" prompt.
+      window.setTimeout(handOff, 350);
+
+      // The browser stays on this page whether the handoff worked or was
+      // blocked, so offer the manual route rather than guessing.
+      window.setTimeout(function () {
+        if (spinner.parentNode) spinner.remove();
+        message.textContent =
+          'Your Google Drive is connected to your Avdok account. ' +
+          'You can close this tab.';
+        actions.hidden = false;
+      }, 1800);
+
+      // A cancelled scheme prompt is indistinguishable from success, so soften
+      // the wording rather than claim it failed.
+      window.setTimeout(function () {
+        hint.textContent =
+          'Still nothing? Make sure Avdok is installed, then press ' +
+          '"Open Avdok" again.';
+      }, 7000);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+{
+  "project_info": {
+    "project_number": "475575659705",
+    "project_id": "advok-kyitna",
+    "storage_bucket": "advok-kyitna.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:475575659705:android:9914d338e5d724644a3f68",
+        "android_client_info": {
+          "package_name": "com.advok.artimsinfotech"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "__QODART_SECRET_831aeb41ab2fe195__",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "__QODART_SECRET_4f61d1535c3e2161__"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "__QODART_SECRET_831aeb41ab2fe195__",
+              "client_type": 3
+            },
+            {
+              "client_id": "__QODART_SECRET_40cd199519c1dd34__",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.avdok.artimsinfotech"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:475575659705:android:4cf9dbead8b601944a3f68",
+        "android_client_info": {
+          "package_name": "com.avdok.artimsinfotech"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "__QODART_SECRET_831aeb41ab2fe195__",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "__QODART_SECRET_4f61d1535c3e2161__"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "__QODART_SECRET_831aeb41ab2fe195__",
+              "client_type": 3
+            },
+            {
+              "client_id": "__QODART_SECRET_40cd199519c1dd34__",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.avdok.artimsinfotech"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

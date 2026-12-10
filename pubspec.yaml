@@ -1,0 +1,224 @@
+name: avdok
+description: "An advocate management system"
+# The following line prevents the package from being accidentally published to
+# pub.dev using `flutter pub publish`. This is preferred for private packages.
+publish_to: "none" # Remove this line if you wish to publish to pub.dev
+
+# The following defines the version and build number for your application.
+# A version number is three numbers separated by dots, like 1.2.43
+# followed by an optional build number separated by a +.
+# Both the version and the builder number may be overridden in flutter
+# build by specifying --build-name and --build-number, respectively.
+# In Android, build-name is used as versionName while build-number used as versionCode.
+# Read more about Android versioning at https://developer.android.com/studio/publish/versioning
+# In iOS, build-name is used as CFBundleShortVersionString while build-number is used as CFBundleVersion.
+# Read more about iOS versioning at
+# https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
+# In Windows, build-name is used as the major, minor, and patch parts
+# of the product and file versions while build-number is used as the build suffix.
+version: 0.3.26+52
+
+environment:
+  sdk: ">=3.11.0 <4.0.0"
+
+# Dependencies specify other packages that your package needs in order to work.
+# To automatically upgrade your package dependencies to the latest versions
+# consider running `flutter pub upgrade --major-versions`. Alternatively,
+# dependencies can be manually updated by changing the version numbers below to
+# the latest version available on pub.dev. To see which dependencies have newer
+# versions available, run `flutter pub outdated`.
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # The following adds the Cupertino Icons font to your application.
+  # Use with the CupertinoIcons class for iOS style icons.
+  cupertino_icons: ^1.0.8
+  google_fonts: ^8.0.2
+  pinput: ^6.0.2
+  flutter_svg: ^2.0.10+1
+  supabase_flutter: ^2.8.4
+  shared_preferences: ^2.5.5
+  image_picker: ^1.2.1
+  permission_handler: ^12.0.1
+  device_info_plus: ^12.4.0
+  package_info_plus: ^8.1.2
+  cached_network_image: ^3.4.1
+  flutter_cache_manager: ^3.4.1
+  cached_network_image_platform_interface: ^4.1.1
+  flutter_displaymode: ^0.7.0
+  local_auth: ^3.0.1
+  shimmer: ^3.0.0
+  rxdart: ^0.28.0
+  drift: ^2.24.0
+  sqlite3_flutter_libs: ^0.5.28
+  sqlite3: ^2.9.4
+  path_provider: ^2.1.5
+  path: ^1.9.1
+  uuid: ^4.5.3
+  drift_flutter: ^0.2.8
+  internet_connection_checker_plus: ^2.9.1+2
+  flutter_native_splash: ^2.4.4
+  file_picker: ^11.0.2
+  url_launcher: ^6.3.1
+  app_links: ^6.4.1
+  syncfusion_flutter_pdfviewer: ^32.2.9
+  open_filex: ^4.5.1
+  web: ^1.1.1
+  intl: ^0.19.0
+  image: ^4.8.0
+  firebase_core: ^4.6.0
+  firebase_messaging: ^16.1.3
+  flutter_local_notifications: ^21.0.0
+  pdf: ^3.12.0
+  printing: ^5.14.3
+  http: ^1.6.0
+  share_plus: ^12.0.2
+  window_manager: ^0.5.1
+  crypto: ^3.0.6
+  convert: ^3.1.2
+  # Native memory for the PKCS#11 (DSC USB token) calls in
+  # lib/services/digital_signature/. Already in the graph transitively.
+  ffi: ^2.1.0
+  # Read/write .xlsx for the bulk import templates (see xlsx_service.dart).
+  # Pinned to the versions the rest of the graph already resolves.
+  archive: ^4.0.9
+  xml: ^6.6.1
+  qr_flutter: ^4.1.0
+  google_maps_flutter: ^2.17.1
+  geolocator: ^14.0.2
+  mobile_scanner: ^7.2.0
+  google_sign_in: ^7.2.0
+  audioplayers: 6.8.1
+  webview_all: ^1.3.5
+
+  sqflite: ^2.4.3
+  sign_in_with_apple: ^8.2.0
+  material_ui: ^0.0.1
+  cupertino_ui: ^0.0.1
+  flutter_email_sender: ^11.2.0
+  cryptography: ^2.9.0
+  font_awesome_flutter: ^11.0.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # The "flutter_lints" package below contains a set of recommended lints to
+  # encourage good coding practices. The lint set provided by the package is
+  # activated in the `analysis_options.yaml` file located at the root of your
+  # package. See that file for information about deactivating specific lint
+  # rules and activating additional ones.
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.13.1
+  build_runner: ^2.4.13
+  drift_dev: ^2.24.0
+  msix: ^3.18.0
+
+# file_picker 11.0.2 skips the Kotlin plugin on AGP 9, but this project sets
+# android.builtInKotlin=false (other plugins still apply kotlin-android).
+# Vendored copy with that check removed.
+dependency_overrides:
+  file_picker:
+    path: third_party/file_picker
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+# The following section is specific to Flutter packages.
+flutter:
+  # The following line ensures that the Material Icons font is
+  # included with your application, so that you can use the icons in
+  # the material Icons class.
+  uses-material-design: true
+
+  # To add assets to your application, add an assets section, like this:
+  assets:
+    - lib/logo/
+    - assets/
+    # Bundled so google_fonts never has to fetch from fonts.gstatic.com at
+    # runtime (blocked/slow fetches silently fall back to Roboto on web).
+    - assets/google_fonts/
+
+  # An image asset can refer to one or more resolution-specific "variants", see
+  # https://flutter.dev/to/resolution-aware-images
+
+  # For details regarding adding assets from package dependencies, see
+  # https://flutter.dev/to/asset-from-package
+
+  # App-wide UI font. Declared here (not fetched via google_fonts) so it is
+  # loaded with the app on every platform, including web.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/google_fonts/Inter-Light.ttf
+          weight: 300
+        - asset: assets/google_fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/google_fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/google_fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/google_fonts/Inter-Bold.ttf
+          weight: 700
+        - asset: assets/google_fonts/Inter-ExtraBold.ttf
+          weight: 800
+
+  # To add custom fonts to your application, add a fonts section here,
+  # in this "flutter" section. Each entry in this list should have a
+  # "family" key with the font family name, and a "fonts" key with a
+  # list giving the asset and other descriptors for the font. For
+  # example:
+  # fonts:
+  #   - family: Schyler
+  #     fonts:
+  #       - asset: fonts/Schyler-Regular.ttf
+  #       - asset: fonts/Schyler-Italic.ttf
+  #         style: italic
+  #   - family: Trajan Pro
+  #     fonts:
+  #       - asset: fonts/TrajanPro.ttf
+  #       - asset: fonts/TrajanPro_Bold.ttf
+  #         weight: 700
+  #
+  # For details regarding fonts from package dependencies,
+  # see https://flutter.dev/to/font-from-package
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  android_notification_icon:
+    enabled: true
+    image_path: "lib/logo/Avdok_dark_mode.png"
+  ios: true
+  remove_alpha_ios: true
+  image_path: "lib/logo/Avdok_dark_mode.png"
+  adaptive_icon_background: "#000000"
+  adaptive_icon_foreground: "lib/logo/Avdok_dark_mode_foreground.png"
+  min_sdk_android: 21
+  web:
+    generate: true
+    image_path: "lib/logo/Avdok_light_mode.png"
+    background_color: "#000000"
+    theme_color: "#000000"
+
+  windows:
+    generate: true
+    image_path: "assets/logo/windows_app_logo.png"
+    icon_size: 256
+
+  # macOS icons come from generate_macos_icons.py, which trims the logo's
+  # transparent margin and centers it on black. Keep this disabled so running
+  # flutter_launcher_icons does not overwrite those files.
+  macos:
+    generate: false
+    image_path: "lib/logo/Avdok_macos_transparent.png"
+
+# Windows-only: used by `dart run msix:create` to build the Microsoft Store
+# package. Does not affect any other platform's build.
+msix_config:
+  display_name: Avdok Desktop
+  publisher_display_name: "Artim's Infotech"
+  identity_name: 24270ArtimsInfotech.AVDK
+  publisher: CN=CD965F3B-C293-4533-B5FD-7E76049EB272
+  logo_path: "assets/logo/windows_app_logo.png"
+  trim_logo: false
+  store: true

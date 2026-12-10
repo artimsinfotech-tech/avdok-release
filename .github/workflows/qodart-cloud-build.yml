@@ -1,0 +1,73 @@
+# Written by Qodart for one cloud build. It runs only for the
+# branch below, which Qodart created for this build.
+name: Qodart cloud build
+run-name: 'Qodart build 0.3.26 (Windows, macOS)'
+on:
+  push:
+    branches:
+      - 'qodart-build/0.3.26-20261210-222039'
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  QODART_BRANCH: 'qodart-build/0.3.26-20261210-222039'
+  QODART_RELEASE_ID: '477001745'
+  QODART_ARTIFACT_BASE: 'avdok-0.3.26'
+  QODART_APP_NAME: 'Avdok'
+  QODART_FORMATS: 'windows-msix macos-dmg-signed'
+jobs:
+  windows:
+    name: 'Windows'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.50.2'
+          cache: true
+      - name: 'Build Windows'
+        run: bash .qodart-ci/windows.sh
+        env:
+          QODART_SOURCE_SECRETS: ${{ secrets.QODART_SOURCE_SECRETS }}
+          QODART_MSIX_IDENTITY_NAME: '24270ArtimsInfotech.AVDK'
+          QODART_MSIX_PUBLISHER: 'CN=CD965F3B-C293-4533-B5FD-7E76049EB272'
+          QODART_MSIX_PUBLISHER_DISPLAY_NAME: 'Artim''s Infotech'
+          QODART_MSIX_DISPLAY_NAME: 'Avdok Desktop'
+          QODART_MSIX_LOGO: 'assets/logo/windows_app_logo.png'
+  macos:
+    name: 'macOS'
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.50.2'
+          cache: true
+      - name: 'Build macOS'
+        run: bash .qodart-ci/macos.sh
+        env:
+          QODART_SOURCE_SECRETS: ${{ secrets.QODART_SOURCE_SECRETS }}
+          QODART_MACOS_P12: ${{ secrets.QODART_MACOS_P12 }}
+          QODART_MACOS_P12_PASSWORD: ${{ secrets.QODART_MACOS_P12_PASSWORD }}
+          QODART_ASC_KEY_P8: ${{ secrets.QODART_ASC_KEY_P8 }}
+          QODART_ASC_KEY_ID: ${{ secrets.QODART_ASC_KEY_ID }}
+          QODART_ASC_ISSUER_ID: ${{ secrets.QODART_ASC_ISSUER_ID }}
+          QODART_APPLE_TEAM_ID: ${{ secrets.QODART_APPLE_TEAM_ID }}
+  finish:
+    name: 'Finish'
+    needs: [windows, macos]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: 'Publish the release'
+        if: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+        run: gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$QODART_RELEASE_ID" -F draft=false > /dev/null
+      - name: 'Delete the build branch'
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$QODART_BRANCH" || echo "The branch was already gone."

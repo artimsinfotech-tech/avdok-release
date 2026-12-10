@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<!--
+  OAuth callback bridge for "Connect Google Drive" on Web.
+
+  Two flows can land here:
+   * Supabase PKCE (primary): /auth/v1/authorize redirects the popup back with
+     the authorization `code` in the QUERY STRING (?code=...&state=...). The
+     Flutter app exchanges that code itself via a raw HTTP call, so the app
+     receives Google's provider tokens AND a refreshable grant.
+   * Legacy Google implicit flow: the access token arrives in the URL
+     FRAGMENT (#access_token=...). Fragments never reach any server.
+
+  Either way this static page forwards the payload to the Flutter window via
+  postMessage and closes itself.
+
+  SETUP: register this page as an Authorized redirect URI on the SAME
+  "Web application" OAuth client in Google Cloud Console
+  (APIs & Services -> Credentials):
+      https://app.avdok.com/oauth_callback.html
+  plus your dev origin(s), e.g. http://localhost:XXXX/oauth_callback.html
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Avdok — Google Drive</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .card {
+      text-align: center;
+      padding: 36px 44px;
+      border-radius: 16px;
+      background: #ffffff;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+    h1 { font-size: 18px; margin: 14px 0 6px; }
+    p { color: #64748b; font-size: 13px; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="title">Finishing sign-in…</h1>
+    <p id="detail">You can close this window if it does not close on its own.</p>
+  </div>
+
+  <script>
+    (function () {
+      var title = document.getElementById('title');
+      var detail = document.getElementById('detail');
+
+      function parseInto(target, raw) {
+        raw.split('&').forEach(function (pair) {
+          if (!pair) return;
+          var kv = pair.split('=');
+          target[decodeURIComponent(kv[0])] = decodeURIComponent(
+            (kv[1] || '').replace(/\+/g, ' ')
+          );
+        });
+      }
+
+      // Query string first (Supabase PKCE ?code=...), then the legacy URL
+      // fragment (#access_token=...) — explicit keys never collide.
+      var params = {};
+      parseInto(params, location.hash.replace(/^#/, ''));
+      parseInto(params, location.search.replace(/^\?/, ''));
+
+      var payload = {
+        source: 'avdok-oauth',
+        state: params.state || null,
+        code: params.code || null,
+        access_token: params.access_token || null,
+        expires_in: params.expires_in || null,
+        error: params.error || null,
+      };
+
+      if (window.opener && !window.opener.closed) {
+        // '*' lets local dev origins work without hard-coding; only the
+        // window that opened the popup ever receives this.
+        window.opener.postMessage(JSON.stringify(payload), '*');
+      }
+
+      if (payload.error) {
+        title.textContent = 'Sign-in failed';
+        detail.textContent =
+          payload.error === 'access_denied'
+            ? 'Connection was cancelled.'
+            : 'Something went wrong (' + payload.error + ').';
+        return;
+      }
+
+      if (payload.code) {
+        title.textContent = 'Google Drive connected';
+        detail.textContent = 'This window will close automatically.';
+        setTimeout(function () { window.close(); }, 800);
+        return;
+      }
+
+      if (payload.access_token) {
+        title.textContent = 'Google Drive connected';
+        detail.textContent = 'This window will close automatically.';
+        setTimeout(function () { window.close(); }, 800);
+        return;
+      }
+
+      title.textContent = 'Sign-in incomplete';
+      detail.textContent = 'No authorization response was returned by Google.';
+    })();
+  </script>
+</body>
+</html>

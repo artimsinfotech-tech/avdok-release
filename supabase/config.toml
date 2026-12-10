@@ -1,0 +1,93 @@
+project_id = "ivsqcyizadybkkhqzpwp"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 15
+
+[db.pooler]
+enabled = false
+
+[realtime]
+enabled = true
+
+[studio]
+enabled = true
+port = 54323
+
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = []
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = false
+
+[edge_runtime]
+enabled = true
+inspector_port = 8083
+
+[analytics]
+enabled = false
+
+# ─── Per-function settings ───────────────────────────────────────────
+# Razorpay calls this directly without an Authorization header, so the
+# Supabase gateway's JWT gate must be disabled. The function itself
+# verifies the X-Razorpay-Signature HMAC against RAZORPAY_WEBHOOK_SECRET
+# before trusting the payload.
+[functions.razorpay-webhook]
+verify_jwt = false
+
+# The other razorpay-* functions DO require a user JWT (they're invoked
+# from the Flutter app, which sends the user's session token).
+[functions.razorpay-create-order]
+verify_jwt = true
+
+[functions.razorpay-activate-subscription]
+verify_jwt = true
+
+[functions.razorpay-cancel-subscription]
+verify_jwt = true
+
+[functions.razorpay-cancel-payment]
+verify_jwt = true
+
+[functions.razorpay-checkout-page]
+verify_jwt = false
+
+[functions.razorpay-resume-subscription]
+verify_jwt = true
+
+# Account deletion helpers: both identify the caller from the user JWT.
+[functions.delete_member_account]
+verify_jwt = true
+
+[functions.pause_member]
+verify_jwt = true
+
+[functions.apple_revoke_token]
+verify_jwt = true
+
+# Emails the PIN set/remove code to the signed-in user's own address.
+[functions.pin_otp]
+verify_jwt = true

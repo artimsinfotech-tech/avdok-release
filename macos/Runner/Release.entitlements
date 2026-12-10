@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- No aps-environment / com.apple.developer.aps-environment here on
+	     purpose: push is a restricted entitlement and needs a provisioning
+	     profile with Push Notifications. The signed-DMG (Developer ID) cloud
+	     build has no profile, so xcodebuild archive fails with 'requires a
+	     provisioning profile with the Push Notifications feature'. Without it
+	     the app skips the FCM token (see NotificationService.syncToken) and
+	     relies on the in-app realtime cards. Re-add both keys only together
+	     with a Developer ID profile that includes Push Notifications. -->
+	<!-- The app is NOT sandboxed (same as Qodart): the in-app updater must
+	     replace Avdok.app in place and run a helper that outlives the app
+	     (lib/services/app_update/). Avdok ships as a Developer ID signed and
+	     notarized DMG, not through the Mac App Store, so no sandbox is
+	     required. The entitlements below stay: they are harmless unsandboxed
+	     and keep the DSC token / network / print behaviour identical. -->
+	<key>com.apple.security.app-sandbox</key>
+	<false/>
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<key>com.apple.security.network.server</key>
+	<true/>
+	<key>com.apple.security.files.user-selected.read-only</key>
+	<true/>
+	<key>com.apple.security.files.downloads.read-write</key>
+	<true/>
+	<key>com.apple.security.print</key>
+	<true/>
+	<key>com.apple.security.personal-information.location</key>
+	<true/>
+	<!-- DSC USB token signing (lib/services/digital_signature): talk to the
+	     token (smart card / USB), load the vendor's PKCS#11 driver, which is
+	     signed by another team, and read it from where vendors install it. -->
+	<key>com.apple.security.smartcard</key>
+	<true/>
+	<key>com.apple.security.device.usb</key>
+	<true/>
+	<key>com.apple.security.cs.disable-library-validation</key>
+	<true/>
+	<key>com.apple.security.temporary-exception.files.absolute-path.read-only</key>
+	<array>
+		<string>/usr/local/lib/</string>
+		<string>/Library/OpenSC/</string>
+		<string>/opt/homebrew/lib/</string>
+	</array>
+</dict>
+</plist>
